@@ -1,7 +1,8 @@
 import { parseArgs } from 'node:util';
+import { at } from '../src/studio/geom.mjs';
 import assert from 'node:assert/strict';
 import { pick, input, fresh, digest, profileInput } from './studio/files.mjs';
-import { plate } from './studio/materials.mjs';
+import { plate,expose } from './studio/materials.mjs';
 import { rig,motion } from './studio/rig.mjs';
 import { register } from './studio/views.mjs';
 import { anatomy } from './studio/anatomy.mjs';
@@ -26,13 +27,13 @@ function make(meta){
   assert(data.id===undefined||data.id===id,'Conflicting recipe id');
   const profile={...data,...meta};
   const buf=input(source,id+'.png',20e6);
-  const ctx={profile,rig:rig(profile),parts:[],patterns:[],front:plate(buf),
+  const ctx={profile,rig:rig(profile),parts:[],patterns:[],front:expose(plate(buf),profile.exposure,profile.face[5]),
     recipe:digest(recipe),reference:digest(buf)};
   if(values.turnarounds){
     const study=input(values.turnarounds,id+'.png',20e6);
     const guide=JSON.parse(profileInput(values.profiles,'turnarounds'))[id];
     assert(guide,'Missing registration data for '+id);
-    register(ctx,plate(study,true),guide);
+    register(ctx,expose(plate(study,true),profile.exposure,at(guide.vertical,profile.face[5],true)[1]),guide);
     ctx.study.digest=digest(study);
   }
   anatomy(ctx);

@@ -1,5 +1,6 @@
 // Fast offline regression selection.
-import {spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
+import {availableParallelism} from 'node:os';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
@@ -17,13 +18,25 @@ for(const file of ['vendor/three/build/three.module.js','vendor/three/build/thre
   assert.ok(read(file).length>0,'Missing '+file);
 const cases=[
  'cycles','portrait','portrait-pins','portrait-data','portrait-skin','swept-hair','studio-editor','studio-eyes','studio-beard','studio-anatomy','studio-photo','studio-visibility',
- 'studio-details','studio-drape','studio-crossings','studio-roots','studio-library','studio-images',
+ 'studio-draft','studio-details','studio-drape','studio-crossings','studio-roots','studio-library','studio-images',
  'fit-audit','cloth-proxy','planar-contact','planar-walk',
- ...(browser?['rebind','studio-roundtrip']:[])
 ];
-for (const name of cases) {
-  const test=spawnSync(process.execPath,['tests/'+name+'.mjs'],{cwd:root,windowsHide:true,encoding:'utf8'});
-  if(test.error)throw test.error;
-  if(test.status!==0){console.error(test.stdout,test.stderr);throw Error('Failed '+name);}
-  console.log('PASS',name);
-}
+// Each case is its own process with no shared output, so a few can run together.
+// The browser cases start Chrome and stay in a queue of their own.
+const run=name=>new Promise((resolve,reject)=>{
+  const child=spawn(process.execPath,['tests/'+name+'.mjs'],{cwd:root,windowsHide:true});
+  let log='';
+  for(const s of [child.stdout,child.stderr])s.on('data',d=>{log+=d});
+  child.on('error',reject);
+  child.on('close',code=>{
+    console.log(code===0?'PASS':'FAIL',name);
+    if(code!==0){console.error(log);failed.push(name)}
+    resolve();
+  });
+});
+const failed=[];
+const drain=async queue=>{while(queue.length)await run(queue.shift())};
+const heavy=browser?['rebind','studio-roundtrip']:[];
+const workers=Math.max(1,Math.min(6,Math.floor(availableParallelism()/2)));
+await Promise.all([...Array.from({length:workers},()=>drain(cases)),drain(heavy)]);
+if(failed.length)throw Error('Failed '+failed.join(', '));

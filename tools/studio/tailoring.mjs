@@ -193,6 +193,7 @@ function piece(ctx,layer,s) {
   const finish=shoe?'rubber':'cloth';
   const inner=new Surface(ctx,shoe?'Soles':'Linings',finish);
   for(const bottom of [false,true]) {
+    if(!bottom&&arm&&layer.cap!==false){crownCap(ctx,pattern);continue}
     if((layer.opening&&bottom)||(!bottom&&(layer.binding?.depth||layer.binding?.inset)))continue;
     const row=rows[bottom?m:0];
     const y=row.y,x=(!bottom&&split)?row.cut.cx:row.x,z=(row.f-row.b)*.5;
@@ -210,6 +211,24 @@ function piece(ctx,layer,s) {
   }
   ctx.patterns.push(pattern);
   return pattern;
+}
+// Close the head of a sleeve or a shoulder plate with a rounded crown. A flat
+// lid is seen from every camera above the shoulder. The crown keeps the slope
+// of the first rows, stays inside the outline of the plate and leans toward
+// the neck, where the shirt or the trapezius takes over.
+export function crownCap(ctx,{layer,M,n,rows,s}){
+  const {front}=ctx,row=rows[0],{x,y,r}=row,z=(row.f-row.b)*.5;
+  const depth=(row.f+row.b)*.5,steps=max(4,min(9,round(r/5)));
+  let room=0;
+  const full=layer.capHeight??min(r*.62,depth*.5,30);
+  while(room<full&&front.inside(x-s*r*.35,y-room-2)&&front.inside(x+s*r*.15,y-room*.8-2))room++;
+  const H=max(room,min(6,full)),dome=new Surface(ctx,layer.name+' crown','cloth',
+    {w:max(60,round(r*5)),h:max(16,round((r+H)*1.1)),paint:tonePanel(ctx,layer,s)});
+  surface(dome,n,steps,(u,v,i,j)=>{
+    const q=M.p[j],a=v*PI/2,f=max(.0015,cos(a)),h=H*sin(a);
+    const X=mix(x,q[0],f)-s*h*.3,Y=mix(y,q[1],f)-h,Z=mix(z,q[2],f);
+    return {p:[X,Y,Z],w:M.w[j],attr:M.attr[j]};
+  },{seam:true,flip:true});
 }
 function sz(a){return sin(3*a+1)}
 export function wardrobe(ctx){

@@ -14,16 +14,19 @@ function spans(img,y,from,to) {
 }
 function study(ctx,img,guide){
   const {profile:p}=ctx;
-  const {x:middle,split,axis,vertical,sleeve}=guide;
+  const {x:middle,split,axis,vertical,sleeve,near}=guide;
   const k=(vertical.at(-1)[1]-vertical[0][1])/(vertical.at(-1)[0]-vertical[0][0]);
   const map=[];
   for(let y=0;y<1536;y++){
     const [yb,ys]=at(vertical,y,true);
     const rear=spans(img,yb,0,split), lateral=spans(img,ys,split,img.w);
-    const left=lateral[0]?.[0]??axis-24,right=lateral.at(-1)?.[1]??axis+24;
+    let left=lateral[0]?.[0]??axis-24,right=lateral.at(-1)?.[1]??axis+24;
+    // The far leg often shows beside the near one. The guide can then give
+    // the outline of the near leg alone, in rows of the study.
+    if(near&&ys>=near[0][0]&&ys<=near.at(-1)[0])[left,right]=at(near,ys,true);
     const arm=at(sleeve,y);
     const clear=y>p.j.shoulder[1]+51&&y<p.j.wrist[1]+p.j.fingers[1]+92;
-    const torso=clear&&rear.length>=3?
+    const torso=clear&&rear.length>=2?
       rear.filter(([l,r])=>abs(.5*(l+r)-middle)<(y>p.j.wrist[1]-36?193:120)):rear;
     const ends=torso.length?torso:rear;
     const low=ends[0]?.[0]??middle-60,high=ends.at(-1)?.[1]??middle+60;

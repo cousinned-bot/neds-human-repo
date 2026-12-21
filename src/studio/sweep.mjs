@@ -5,9 +5,11 @@ export function knot(g){
   const {cx,eye,half,base,head,rand,color,clump,fine,tip}=g;
   // Gather the rear hair into a narrow stem on the skull. A ring of
   // looped locks folds over it and turns back into the central tuck.
-  const R=half*.632;
-  const z=base(PI,.692,0)[2]-R*.28;
-  const center=[cx,eye-.144*half,z];
+  // Size and drop below the eye line, both in half widths of the face.
+  const [size,drop]=g.ctx.profile.hair.knot??[.632,-.144];
+  const R=half*size;
+  const z=base(PI,clamp(.692+(drop+.144)*.36,.4,.93),0)[2]-R*.28;
+  const center=[cx,eye+drop*half,z];
   const shell=new Surface(g.ctx,'Chignon','hair');
   ellipsoid(shell,center,[.763*R,.847*R,.391*R],tone(color,.638),head,44,24);
   function loop(u,t,h){

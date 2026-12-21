@@ -25,6 +25,17 @@ These frames compare the studio workflow with Meshy 7.5. The top row contains th
 
 Meshy received one front image per person. The studio builds used additional side and back studies, hand-placed landmarks, tailored clothing and multiple revisions. The demo shares their body and rigging code. Its standard clothing options are a shirt and trousers. The custom outfits shown here use the [ten recipes](examples/ten) and [studio tools](docs/ACROSS-ERAS.md). The original study images and meshes are separate.
 
+## From pictures to a character, run by an agent
+
+[![Isla: reference pictures above, the rigged model below](docs/isla.jpg)](AGENTS.md)
+
+One command reads a front picture and a turnaround, measures the figure, drafts the recipe, builds the GLB and scores its outline and face against the pictures. You or a coding agent only write a short brief. [AGENTS.md](AGENTS.md) explains the loop.
+
+```sh
+npm ci --ignore-scripts
+node tools/create.mjs examples/briefs/11-isla.json ../isla
+```
+
 ## Run locally
 
 Install Git and Node.js 24 or later. No package install is needed for the editor.

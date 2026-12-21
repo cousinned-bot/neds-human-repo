@@ -8,9 +8,9 @@ import { pick, input, fresh, digest, profileInput } from './studio/files.mjs';
 import {decodePNG} from './studio/png.mjs';
 const {abs,min,max,round,sqrt,floor}=Math;
 const {values,positionals}=parseArgs({allowPositionals:true,options:{profiles:{type:'string'},ids:{type:'string'}}});
-assert.equal(positionals.length,4,'node tools/likeness.mjs plates meshy-proof trial-proof output [--ids list]');
-const [refs,benchmark,trial,out]=positionals;
-const models=pick(values.ids,values.profiles),write=fresh(out),dirs={benchmark,trial};
+assert([3,4].includes(positionals.length),'node tools/likeness.mjs plates [benchmark-proof] trial-proof output [--ids list]');
+const [refs,...rest]=positionals,out=rest.pop(),trial=rest.pop(),benchmark=rest.pop();
+const models=pick(values.ids,values.profiles),write=fresh(out),dirs=benchmark?{benchmark,trial}:{trial};
 const reports=new Map(Object.values(dirs).map(dir=>[dir,new Map(
   JSON.parse(input(dir,'report.json')).models.map(m=>[m.id,m]))]));
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;

@@ -21,7 +21,7 @@ const all=[
   ['mask',640,1024,1.065,.5,0,false,true]
 ];
 const requested=values.angles?.split(',');
-if(requested)all.push(['nape',640,624,.224,.909,158],['far',640,624,.234,.907,90],
+if(requested)all.push(['mask-side',640,1024,1.065,.5,90,false,true],['nape',640,624,.224,.909,158],['far',640,624,.234,.907,90],
   ['temple',640,624,.217,.911,46],['jaw',640,624,.209,.905,-53,true]);
 const shots=values.quick?[['check',300,504,1.065,.5,0]]:
   all.filter(([id])=>!requested||requested.includes(id));

@@ -16,4 +16,6 @@
 
 The extraction scripts referenced above describe the provenance of the prepared data. They are not required to use the editor. See the [Blender asset download](https://www.blender.org/download/demo-files/) and [MPFB asset terms](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md).
 
-The comparison stills in this documentation show rendered study results, including Meshy outputs. They are excluded from the code license. No study meshes or source photographs are distributed.
+The example pictures in `examples/briefs` and `docs/isla.jpg` show an invented person. The two source pictures were generated with Google Gemini (Nano Banana) for this project. They are excluded from the code license.
+
+The comparison stills in this documentation show rendered study results, including Meshy outputs. They are excluded from the code license. No study meshes or source photographs of the ten comparison characters are distributed.

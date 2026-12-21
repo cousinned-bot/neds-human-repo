@@ -68,6 +68,13 @@ export function plate(buffer,side=false) {
   const cloth=(x,y,d=9)=>clamp((mean(x,y,2)-mean(x,y,d))/(mean(x,y,d)+35),-.45,.45);
   return {w,h,get,inside,cloth,mean};
 }
+// Plates arrive with the light of the picture already in the colour, and the
+// viewer adds its own. Turn the cloth down below the chin to compensate.
+export function expose(img,gain,from) {
+  if(!gain||gain===1)return img;
+  const g=y=>mix(1,gain,fade(from,from+24,y));
+  return {...img,get:(x,y)=>img.get(x,y).map(v=>v*g(y)),mean:(x,y,d)=>img.mean(x,y,d)*g(y)};
+}
 // Shelf pack by height, scaling uniformly to fit all islands with a ten-pixel gutter.
 export function pack(parts,size) {
   const pieces=parts.filter(m=>m.tile).map(m=>m.tile).sort((a,b)=>b.h-a.h||b.w-a.w);
