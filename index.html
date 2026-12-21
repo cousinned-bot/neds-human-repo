@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neds Human Repo</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: #e8ebef; background: #23272d; }
+  #app { display: flex; height: 100%; }
+  #panel { width: 300px; flex: none; padding: 14px 16px; box-sizing: border-box; background: #2b3038; overflow-y: auto; }
+  #view { flex: 1; min-width: 0; position: relative; }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9aa5b3; margin: 18px 0 8px; }
+  .sub { color: #9aa5b3; margin-bottom: 8px; }
+  .row { margin: 10px 0; }
+  .row label { display: flex; justify-content: space-between; }
+  .row output { color: #ffd58a; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; margin: 4px 0 0; }
+  button, .file { background: #3c4654; color: inherit; border: 1px solid #55606f; border-radius: 4px; padding: 6px 10px; margin: 0 6px 6px 0; cursor: pointer; font: inherit; display: inline-block; }
+  button:hover, .file:hover { background: #4a5667; }
+  #status { color: #9aa5b3; white-space: pre-wrap; margin-top: 10px; }
+  #status.err { color: #ff8f8f; }
+  #name, #preview-clip { width: 100%; box-sizing: border-box; background: #1f2329; color: inherit; border: 1px solid #55606f; border-radius: 4px; padding: 5px 7px; font: inherit; }
+  select {background:#20262d;color:inherit;font:inherit;padding:6px;border:1px solid #697582;border-radius:4px}
+  .swatches, .pick {display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+  .swatches label {display:grid;gap:3px}
+  .swatches input {background:none;border:1px solid #697582;border-radius:4px;padding:2px;width:70px}
+  #portrait-label {overflow-wrap:anywhere}
+  #photo-dialog {color:#f4f2ee;background:#1b242b;border:1px solid #506472;border-radius:10px;padding:16px;width:min(95vw,760px)}
+  #photo-dialog::backdrop {background:#02080cba}
+  #photo-dialog header,#photo-dialog footer {display:flex;position:static;align-items:center;gap:6px;flex-wrap:wrap;height:auto;background:none;padding:0}
+  #photo-dialog #photo-next {flex:1;min-width:170px;color:#92ecd9;font-size:15px}
+  #photo-dialog #photo-use {margin-left:auto;background:#33675e}
+  #photo-dialog #photo-target {display:block;position:static;width:min(100%,81vh);height:auto;aspect-ratio:1.25;margin:12px auto;cursor:crosshair;touch-action:none}
+  #photo-dialog input {width:auto;vertical-align:middle;margin:0 5px}
+  #photo-dialog label {font:13px/1.4 system-ui}
+  #photo-dialog p {margin:8px 0 13px;font:13px/1.45 system-ui;color:#b8cbd8}
+  #views {display:flex;gap:6px;position:sticky;top:-14px;background:#2b3038;padding-top:10px;z-index:2}
+  #views button {flex:1}
+  #portrait-study {background:#335f59}
+  input {accent-color:#8cdbbc}
+  @media(max-width:680px){#app{flex-direction:column-reverse} #panel{width:100%;height:48%} #view{height:52%}}
+  #preview-clip { margin-bottom: 8px; }
+  #garments label { margin-bottom: 6px; }
+  #fit-panel { margin-top: 10px; border-top: 1px solid #495260; padding-top: 12px; }
+  #fit-panel summary { cursor: pointer; color: #a7dfcf; font-weight: 600; margin-bottom: 8px; }
+  #fit-panel table { font-variant-numeric: tabular-nums; font-size: 12px; width: 100%; border-collapse: collapse; }
+  #fit-panel th, #fit-panel td { text-align: right; padding: 4px 0; border-bottom: 1px solid #404955; }
+  #fit-panel th:first-child { text-align: left; font-weight: 500; }
+  #fit-panel .inside { color: #ffae8b; }
+  #fit-panel button:disabled { opacity: .55; cursor: wait; }
+  #fit-panel p { margin: 6px 0; }
+  #fit-panel .sub { font-size: 12px; }
+  #fit-motion { overflow-wrap: anywhere; }
+  #fit-motion button[aria-pressed="true"] { background: #285d51; border-color: #71ffdd; }
+  #fit-panel, #fit-clearance, #fit-motion, #portrait-pins { scroll-margin-top: 46px; }
+  #proxy-error { color: #ffae8b; }
+  .motion-bar {display:flex;gap:10px;align-items:baseline}
+  .motion-bar select {flex:1;min-width:0}
+  #motion-status {overflow-wrap:anywhere}
+  #panel {box-sizing:border-box;background:#172329;scrollbar-color:#46615e #172329}
+  h1 {font:600 23px Georgia,serif;color:#fceedd}
+  h2 {color:#a8d9cd;letter-spacing:.13em}
+  #views {background:#172329}
+  #name {margin-top:9px}
+  #export {background:#275f53}
+  #app {height:100dvh}
+  @media(max-width:680px){#panel{padding-top:4px} #view{min-height:0}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>Neds Human Repo</h1>
+    <div id="views"><button id="focus-head">Face</button><button id="focus-all">Full body</button></div>
+    <div class="motion-bar">
+      <select id="preview-clip" aria-label="Preview animation"></select>
+      <button id="play">Pause</button>
+    </div>
+    <div class="sub">Drag to rotate · Scroll to zoom</div>
+    <input id="name" value="Unnamed" aria-label="Character name">
+    <h2>Body</h2>
+    <div id="sliders"></div>
+    <h2>Face sculpt</h2>
+    <button id="portrait-study">Weathered preset</button><button id="portrait-reset">Reset face</button>
+    <div id="portrait-controls"></div>
+    <label class="file">Load likeness<input id="portrait-file" hidden type="file" accept=".json,application/json"></label>
+    <button type="button" id="photo-load">Fit a front photo</button>
+    <input id="photo-file" type="file" hidden accept="image/png,image/webp,image/jpeg">
+    <div class="sub" id="portrait-label" role="status"></div>
+    <h2>Hair and skin</h2>
+    <label class="pick">Hairstyle<select id="hair-style"></select></label>
+    <div class="swatches">
+      <label>Hair<input type="color" id="hair-color"></label>
+      <label>Skin<input type="color" id="skin-color"></label>
+      <label>Eyes<input type="color" id="eye-color"></label>
+    </div>
+    <div id="groom"></div>
+    <h2>Facial hair</h2>
+    <label class="pick">Style<select id="beard-style"></select></label>
+    <div class="swatches"><label>Colour<input type="color" id="beard-color"></label></div>
+    <div id="beard-controls"></div>
+    <h2>Clothes</h2>
+    <div id="garments"></div>
+    <h2>Local motion</h2>
+    <label class="file">Import FBX or GLB<input type="file" id="motion-file" accept=".fbx,.glb" hidden></label>
+    <div class="sub" role="status" id="motion-status">Mixamo skeleton · session only</div>
+    <h2>Clothing fit</h2>
+    <details id="fit-panel">
+      <summary>Shirt diagnostics</summary>
+      <button id="check-fit">Check pose</button>
+      <button id="check-motion">Scan clip</button>
+      <div class="sub">Check clearance now or scan the selected clip at 120 Hz for problems missed at 30 Hz.</div>
+      <div id="fit-clearance" role="status"></div>
+      <div id="fit-motion" role="status"></div>
+    </details>
+    <h2>Character</h2>
+    <button id="save">Save JSON</button>
+    <label class="file">Load JSON<input id="load" type="file" accept=".json,application/json" hidden></label>
+    <button id="export">Export GLB</button>
+    <div id="status">Loading...</div>
+  </div>
+  <div id="view"></div>
+</div>
+<dialog id="photo-dialog" aria-label="Fit a front photo">
+  <header><strong id="photo-next" role="status"></strong>
+    <button id="photo-minus" aria-label="Zoom out">−</button><button id="photo-plus" aria-label="Zoom in">+</button>
+    <button id="photo-fit">Fit image</button><button id="photo-back">Undo point</button>
+  </header>
+  <canvas id="photo-target" width="1000" height="800" aria-label="Mark five points on your photo"></canvas>
+  <p>Click the two pupils from left to right, then the nose base, lips and chin. Scroll to zoom or drag to pan.
+    The face uses your current head shape. The saved character includes a cropped face texture. Processing stays on this device.</p>
+  <footer>
+    <label><input type="checkbox" id="photo-skin" checked>Match skin tone</label>
+    <button id="photo-use" disabled>Apply likeness</button><button id="photo-cancel">Cancel</button>
+  </footer>
+</dialog>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

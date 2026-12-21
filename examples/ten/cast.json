@@ -1,0 +1,62 @@
+[
+  {
+    "id": "01-mira",
+    "name": "Mira",
+    "era": "Modern",
+    "role": "Rescue medic"
+  },
+  {
+    "id": "02-amos",
+    "name": "Amos",
+    "era": "Modern",
+    "role": "Rail mechanic"
+  },
+  {
+    "id": "03-felix",
+    "name": "Felix",
+    "era": "Modern",
+    "role": "Auctioneer"
+  },
+  {
+    "id": "04-kofi",
+    "name": "Kofi",
+    "era": "Medieval",
+    "role": "Watch captain"
+  },
+  {
+    "id": "05-elin",
+    "name": "Elin",
+    "era": "Medieval",
+    "role": "Illuminator"
+  },
+  {
+    "id": "06-saran",
+    "name": "Saran",
+    "era": "Medieval",
+    "role": "Caravan leader"
+  },
+  {
+    "id": "07-ivo",
+    "name": "Ivo",
+    "era": "Medieval",
+    "role": "Apothecary"
+  },
+  {
+    "id": "08-nyx",
+    "name": "Nyx",
+    "era": "Future",
+    "role": "Salvage pilot"
+  },
+  {
+    "id": "09-ren",
+    "name": "Ren",
+    "era": "Future",
+    "role": "Cycle courier"
+  },
+  {
+    "id": "10-vega",
+    "name": "Vega",
+    "era": "Future",
+    "role": "Cartographer"
+  }
+]

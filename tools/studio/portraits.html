@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Across eras · Face studies</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#0e181e;color:#f4ebde;font:16px system-ui,sans-serif;max-width:2250px;padding:24px 3vw 36px}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}h1,h2{font:normal clamp(34px,4vw,58px)/1.2 Georgia;margin:0}i{color:#e0b079}h2{font-size:28px}small,.tag,figcaption,b{font:600 13px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#e5b983}nav{padding:19px 0;justify-content:flex-start;border-bottom:1px solid #294049;margin-bottom:23px}button,select{font:inherit;background:#17282f;color:#e4edea;padding:8px 15px;border:1px solid #37505a;border-radius:6px;cursor:pointer}
+button:hover,button:focus-visible,select:focus{border-color:#f0e2c6}button[aria-pressed=true]{background:#b7e0d6;color:#11312c;border-color:#b7e0d6}select{margin-left:auto}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}figure{margin:12px 0 8px}figcaption{padding:7px 0}img{display:block;width:100%;height:auto;object-fit:contain;background:#30373d}p{color:#afc2ca;font-size:15px;line-height:1.55}
+.tag{color:#a1cbbb}footer{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px}footer button{flex:1;padding:5px;font-size:14px}footer img{margin-bottom:6px;border-radius:2px}footer button[aria-pressed=true]{background:#e3c49b;color:#1b272e;border-color:#e3c49b}
+@media(max-width:800px){body{padding:15px}.gallery{grid-template-columns:1fr 1fr}.art{grid-row:2;grid-column:1/3;width:48%;margin:auto}footer button{flex-basis:16%}select{margin:0}nav{padding:12px 0}button,select{font-size:14px;padding:8px}}
+</style></head><body>
+<header><h1>Across <i>eras</i></h1><small>Face studies &nbsp; / &nbsp; %%VERSION%%</small></header>
+<nav aria-label="Camera"><button data-mode="face">Front</button><button data-mode="side">Profile</button><button data-mode="bust">Three-quarter</button><button data-mode="sculpt">Untextured</button><select aria-label="Character"></select><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></nav>
+<div class="row"><h2></h2><span class="tag"></span></div>
+<div class="gallery"><figure class="art"><figcaption>Reference art</figcaption><img alt="Original front-facing design"></figure>
+<figure><figcaption style="color:#a4e2d1">Our repo</figcaption><img alt="Rigged studio build"></figure>
+<figure><figcaption>Meshy</figcaption><img alt="Unmodified Meshy output"></figure></div>
+<footer></footer>
+<p>Both models are rendered in Three.js with the same camera, lights and relative figure height. The studio build uses hand-placed landmarks and supplementary side and back studies. Meshy received the front image. The untextured view isolates geometry.</p>
+<script>
+const cast=%%CAST%%;
+const select=document.querySelector('select'),title=document.querySelector('h2'),modeButtons=[...document.querySelectorAll('[data-mode]')];
+let active=0,mode='face';
+const items=cast.map(({name,id,face},j)=>{
+const b=document.createElement('button'),img=new Image();img.src=face[0];img.alt='';b.append(img,name);
+document.querySelector('footer').append(b);b.onclick=()=>show(j);select.add(new Option(id.slice(0,2)+'   '+name,j));return b});
+function show(i){
+active=(i+cast.length)%cast.length;const c=cast[active];select.value=active;
+title.textContent=c.name+'   ·   '+c.role;document.querySelector('.tag').textContent=c.era+'   /   '+(active+1)+' of '+cast.length;
+const src=[c.art,...c[mode]];document.querySelectorAll('figure img').forEach((im,j)=>im.src=src[j]);
+items.forEach((b,j)=>b.setAttribute('aria-pressed',active===j));modeButtons.forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));}
+select.onchange=()=>show(+select.value);
+document.querySelector('#prev').onclick=()=>show(active-1);document.querySelector('#next').onclick=()=>show(active+1);
+document.onkeydown=e=>{if(e.target===select)return;if(e.key==='ArrowRight')show(active+1);if(e.key==='ArrowLeft')show(active-1)};
+modeButtons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;show(active)});show(0);
+</script></body></html>

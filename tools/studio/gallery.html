@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-%%NONCE%%' data:; connect-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<title>Neds Human Repo · Across eras</title>
+<link rel="icon" href="data:,">
+<style>%%CSS%%</style>
+<script type="importmap" nonce="%%NONCE%%">%%ENGINE%%</script>
+</head>
+<body>
+<header><div class="brand"><h1>Neds <em>Human</em> Repo</h1>
+<span class="print">Character studies <b>/</b> %%EDITION%%</span></div>
+<div class="right">
+<select id="comparison" aria-label="Compare versions" hidden>
+<option value="local">Revision × Meshy</option>
+<option value="first">First pass × Meshy</option>
+<option value="both">First pass × Revision</option>
+</select>
+<button id="blind" aria-pressed="false" title="Shuffle and conceal both model labels">Hide labels</button>
+<button id="ref" aria-pressed="true">Reference</button>
+<button id="swap" title="Swap the two 3D panels">Swap sides</button>
+</div></header>
+<main>
+<div class="line">
+<div class="name"><span id="num" class="print"></span><h2 id="title"></h2><span id="role"></span></div>
+<div class="bar" id="modes" role="group" aria-label="Framing">
+<button data-mode="face">Portrait</button><button data-mode="bust">Bust</button>
+<button data-mode="full">Full figure</button><button data-mode="boot">Boots</button>
+</div></div>
+<section class="stage" aria-label="Linked views">
+<figure id="art"><figcaption>Reference art</figcaption><div class="paper"><canvas width="768" height="768" id="picture" aria-label="Original character image"></canvas></div></figure>
+<div id="pair" role="group" aria-label="3D views, drag to rotate and scroll to zoom" tabindex="0">
+<figure id="a"><figcaption></figcaption><div class="pane"></div></figure>
+<figure id="b"><figcaption></figcaption><div class="pane"></div></figure>
+<canvas id="model"></canvas>
+<output id="status" role="status">Preparing the models…</output>
+</div>
+</section>
+<div class="toolbar">
+<div class="bar" id="views" role="group" aria-label="Camera angle">
+<button data-angle="0">Front</button><button data-angle="-38">¾ view</button>
+<button data-angle="-90">Left</button><button data-angle="90">Right</button>
+<button data-angle="180">Back</button></div>
+<div class="bar" id="surface">
+<select id="light" aria-label="Lighting for both models">
+<option value="studio">Studio light</option>
+<option value="side">Side light</option>
+<option value="soft">Soft light</option>
+<option value="flat">Base color</option>
+</select>
+<button aria-pressed="false" id="plain">Clay</button>
+<button aria-pressed="false" id="spin">Rotate</button>
+<button id="fit">Reset view</button></div>
+<div class="motion"><label for="clip">Studio motion</label>
+<select id="clip"><option value="">A-pose</option></select>
+<button id="play" disabled>Pause</button>
+<input id="seek" disabled type="range" min="0" max="1000" value="0" aria-label="Animation time"></div>
+</div>
+<nav aria-label="Character selection" id="rail"></nav>
+</main>
+<footer><span id="caption">Drag either model to rotate both. Scroll to zoom. Shift-drag to pan.</span>
+<span id="note">Matched lighting and relative figure height</span></footer>
+<noscript>JavaScript and WebGL 2 are required to inspect the models.</noscript>
+<script id="manifest" type="application/json" nonce="%%NONCE%%">%%DATA%%</script>
+<script type="module" id="viewer" nonce="%%NONCE%%">%%JS%%</script>
+</body></html>

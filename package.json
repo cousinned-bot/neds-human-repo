@@ -1,0 +1,20 @@
+{
+  "name": "neds-human-repo",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal 3D character creator: editable body, pattern-generated garments, GLB export",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node tests/lite.mjs",
+    "test:browser": "node tests/lite.mjs --browser"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT"
+}

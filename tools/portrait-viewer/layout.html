@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; connect-src data: blob:; style-src 'unsafe-inline'; script-src 'nonce-__NONCE__' data:; base-uri 'none'; object-src 'none'">
+<title>__TITLE__ &#183; Character study</title>
+<style>
+:root{font:14px/1.35 "Segoe UI",system-ui,sans-serif;color:#f0e8d9;--gold:#d5b281;--muted:#b7c0c1;--panel:#142027da;--line:#c4d4d52b;--glow:radial-gradient(ellipse 52% 69% at 51% 40%,#53656a 0%,#2d4049 42%,#18272e 72%,#0c171c 100%)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#10191e}#stage{position:fixed;inset:0;background:var(--glow)}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header{pointer-events:none;position:fixed;z-index:3;inset:clamp(24px,3.5vw,56px) clamp(24px,3.9vw,64px) auto;display:flex;justify-content:space-between;align-items:flex-start}
+header a{pointer-events:auto}.eyebrow{display:flex;align-items:center;gap:13px;color:var(--gold);text-transform:uppercase;font-size:10px;font-weight:620;letter-spacing:.245em}.eyebrow:before{content:"";width:29px;height:1px;background:var(--gold);display:block}
+h1{font:400 clamp(28px,3.05vw,56px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.034em;margin:12px 0;text-shadow:0 2px 16px #0710124a}
+button,a,select{font:inherit;color:#dde5e3;display:inline-flex;align-items:center;gap:9px;justify-content:center;min-height:40px;cursor:pointer;text-decoration:none;padding:0 16px;border:0;background:none;border-radius:8px;transition:background .16s,color .16s}
+select:hover,button:hover,a:hover{background:#ffffff14;color:#ffe9ba}button[aria-pressed=true]{background:#dfc395;color:#192128}select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f5c585;outline-offset:3px}
+a{background:#0e191f7a;border:1px solid #d1c3a853;font-size:13px;padding:0 15px}svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#dock{position:fixed;bottom:clamp(14px,3.1vh,38px);left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:linear-gradient(120deg,#25333beb,#0d191fed);border:1px solid var(--line);box-shadow:0 8px 35px #0003,inset 0 1px #fff1;backdrop-filter:blur(14px);padding:6px;border-radius:13px;white-space:nowrap;font-size:13px;font-weight:500}
+#dock .sep{height:18px;width:1px;background:var(--line);margin:0 4px}#dock .icon{padding:0 10px;min-width:40px}
+#hint{position:fixed;bottom:calc(21px + 3.1vh);left:3.9vw;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;letter-spacing:.015em;pointer-events:none}
+#status{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:18px;padding:10vw;font-size:15px;pointer-events:none}
+#status[hidden],#sheet[hidden],[hidden]{display:none!important}
+#status:before{content:"";justify-self:center;height:24px;width:24px;border-radius:50%;border:2px solid #ffe1b128;border-top-color:var(--gold);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}#status.error:before{display:none}
+@media(max-width:1000px){#hint{display:none}#dock{gap:2px}h1{font-size:29px}}
+@media(max-width:710px){header{top:16px;left:15px;right:15px}header a{font-size:12px;min-height:34px;padding:0 10px}h1{font-size:25px;margin-top:6px}.eyebrow{font-size:8px;gap:8px}.eyebrow:before{width:16px}#dock{padding:4px;gap:0;font-size:12px;bottom:16px}#dock button{padding:0 11px}#dock .icon{padding:0 8px;min-width:34px}.optional{display:none}}
+@media(max-height:540px){.eyebrow,#hint{display:none}header{top:12px}h1{font-size:23px;margin:0}#dock{bottom:8px;padding:3px}button{min-height:32px}}
+#sheet{position:fixed;inset:0;z-index:8;background:#0e181c;padding:2.25vh 1.55vw 2.4vh;display:grid;grid-template-columns:1fr 1.19fr 1fr;grid-template-rows:7.8vh 1.15fr 1fr;gap:1.15vh}
+#sheet .mast{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:0 .55vw .4vh}#sheet .mast h1{margin:0;font-size:4.3vh}#sheet .mast div{font-size:1.22vh;font-weight:500;color:var(--gold);text-transform:uppercase;letter-spacing:.27em}
+.figure{position:relative;overflow:hidden;border-radius:2px;background:radial-gradient(ellipse 93% 78% at 50% 39%,#4d616a,#2c3c44 55%,#18282e)}.figure img{width:100%;height:100%;object-fit:cover;display:block}
+.figure span{position:absolute;bottom:0;left:0;right:0;padding:4vh 1.4vw 1.5vh;text-transform:uppercase;letter-spacing:.21em;font-size:1.12vh;color:#d5d9d6;background:linear-gradient(transparent,#0b151a83)}
+#front{grid-area:2/1/4/2}#back{grid-area:2/3/4/4}#head{grid-area:2/2/3/3}#gear{grid-area:3/2/4/3}
+#clips{padding:0 2px 0 9px;font-size:13px;background:#16252d;border:1px solid var(--line);min-height:34px;border-radius:7px}#clips option{color:white;background:#182830}
+button[data-frame="full"]{gap:.3em}
+@media(max-width:750px){#dock button{padding:0 10px}#clips{padding:0 2px;font-size:12px}}
+@media(max-width:435px){#dock{width:max-content;max-width:97vw}#dock button{padding:0 8px}#dock .icon{padding:0 6px;min-width:31px}#dock .sep{margin:0 3px}}
+@media(max-width:356px){#dock button{font-size:11px;padding:0 5px}#dock .icon{padding:0 4px;min-width:26px}#clips{font-size:11px}header h1{font-size:21px}#save{font-size:11px}}
+header>div{min-width:0}header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header a{flex:none;margin-left:1rem}
+#clips{max-width:155px;min-width:0}
+@media(max-width:540px){#clips{max-width:24vw}#dock{max-width:98vw}}
+@media(max-width:356px){#clips{max-width:20vw}}
+@media(max-width:580px){#dock{display:grid;width:min(94vw,380px);grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:border-box}#dock .sep{display:none}#dock button,#dock .icon,#clips{min-width:0;padding:0 2px;max-width:100%;justify-content:center}#clips{width:100%;text-align:center}#dock button{font-size:12px;min-height:34px}}
+@media(prefers-reduced-motion:reduce){button,a{transition:none}#status:before{animation:none}}
+</style>
+<script nonce="__NONCE__" type="importmap">__ENGINE__</script>
+</head>
+<body>
+<div id="stage"></div>
+<header><div><div class="eyebrow">Character study</div><h1>__TITLE__</h1></div>
+<a id="save" download="__FILENAME__" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save GLB</a></header>
+<div id="status" role="status">Preparing the model...</div>
+<div id="hint" hidden><span>Drag to rotate</span><span>Scroll to zoom</span></div>
+<div id="dock" role="toolbar" aria-label="Character controls" hidden>
+<button data-frame="full" aria-pressed="true" title="Full figure (1)">Full<span class="optional">body</span></button>
+<button data-frame="face" aria-pressed="false" title="Face (2)">Face</button>
+<button data-frame="detail" aria-pressed="false" title="Outfit (3)">Outfit</button>
+<button data-frame="shoulders" aria-pressed="false" title="Shoulders (4)">Shoulders</button>
+<div class="sep"></div>
+<select id="clips" aria-label="Animation" title="Animation" hidden></select>
+<button class="icon" id="motion" aria-pressed="true" title="Toggle animation (Space)" aria-label="Play or pause animation"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+<button class="icon" id="turn" aria-pressed="false" title="Turntable (T)" aria-label="Turntable"><svg viewBox="0 0 24 24"><path d="M8 7C-1 9-1 15 11 16.1m-3-3.3L11.2 16 8 19.2M16 7c8.8 1.9 8.8 7.2 0 8.7M12 3.5v7"/></svg></button>
+<button class="icon" id="reset" title="Reset camera (R)" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 4v6h6m-5.8 0A8 8 0 1 1 5 16"/></svg></button>
+</div>
+<div id="sheet" hidden>
+<div class="mast"><h1>__TITLE__</h1><div>Character study &nbsp; / &nbsp; 3D model</div></div>
+<div class="figure" id="front"><span>Front</span></div><div class="figure" id="head"></div>
+<div class="figure" id="gear"></div><div class="figure" id="back"><span>Back</span></div></div>
+<script id="glb" nonce="__NONCE__" type="application/octet-stream">__BINARY__</script>
+<script nonce="__NONCE__" type="module">__JS__</script>
+</body></html>

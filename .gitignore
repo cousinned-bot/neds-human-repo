@@ -1,0 +1,21 @@
+# Generated output belongs in a separate folder.
+node_modules/
+/build/
+/dist/
+renders/
+tests/out/
+.work/
+__pycache__/
+*.pyc
+*.log
+*.blend*
+*.fbx
+*.glb
+assets/motion/
+*.bundle
+*.mp4
+*.zip
+.env
+.env.*
+.DS_Store
+Thumbs.db

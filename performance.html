@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neds Human Repo · Portrait performance</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="launch">Opening the character editor…</div>
+<script type="module">
+import {installPerformance} from './src/performance-panel.js';
+// Reuse the actual editor and its stylesheet. Only the trusted local entry
+// point supplies markup. User-provided files never enter this document.
+window.studioReady=(async()=>{
+ const reply=await fetch('./index.html');
+ if(!reply.ok)throw Error('Cannot open the local editor');
+ const page=new DOMParser().parseFromString(await reply.text(),'text/html');
+ for(const style of page.head.querySelectorAll('style')) document.head.append(style);
+ document.getElementById('launch').replaceWith(page.getElementById('app'));
+ document.body.append(page.getElementById('photo-dialog'));
+ await import('./src/main.js');
+ await window.ccReady;
+ window.portraitStudio=installPerformance(window.cc);
+ return true;
+})().catch(error=>{
+ const status=document.getElementById('status')||document.getElementById('launch')||document.body.appendChild(document.createElement('pre'));
+ status.textContent=error.message;
+ throw error;
+});
+</script>
+</body>
+</html>
